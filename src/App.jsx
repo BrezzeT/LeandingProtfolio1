@@ -1,8 +1,10 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import './App.css';
 
 function App() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   const fadeInUp = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0 }
@@ -18,19 +20,43 @@ function App() {
     }
   };
 
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  React.useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+  }, [isMobileMenuOpen]);
+
   return (
     <div className="app">
       {/* Navbar */}
-      <nav className="navbar">
+      <nav className={`navbar ${isMobileMenuOpen ? 'mobile-nav-active' : ''}`}>
         <div className="nav-container">
           <div className="logo">NextLevel.</div>
-          <div className="nav-links">
-            <a href="#features">Features</a>
-            <a href="#about">About</a>
-            <a href="#pricing">Pricing</a>
-            <a href="#contact">Contact</a>
+
+          <div className={`nav-links ${isMobileMenuOpen ? 'active' : ''}`}>
+            <a href="#features" onClick={() => setIsMobileMenuOpen(false)}>Features</a>
+            <a href="#about" onClick={() => setIsMobileMenuOpen(false)}>About</a>
+            <a href="#pricing" onClick={() => setIsMobileMenuOpen(false)}>Pricing</a>
+            <a href="#contact" onClick={() => setIsMobileMenuOpen(false)}>Contact</a>
+            {isMobileMenuOpen && (
+              <button className="btn-primary mobile-btn" onClick={() => setIsMobileMenuOpen(false)}>Get Started</button>
+            )}
           </div>
-          <button className="btn-primary">Get Started</button>
+
+          <div className="nav-actions">
+            <button className="btn-primary desktop-btn">Get Started</button>
+            <button className={`hamburger ${isMobileMenuOpen ? 'is-active' : ''}`} onClick={toggleMobileMenu} aria-label="Menu">
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -51,7 +77,7 @@ function App() {
               The ultimate platform for modern startups. Build, launch, and grow with our comprehensive toolset designed for success.
             </motion.p>
             <motion.div variants={fadeInUp}>
-              <button className="btn-primary" style={{ fontSize: '1.2rem', padding: '15px 30px' }}>
+              <button className="btn-primary hero-btn">
                 Start Free Trial
               </button>
             </motion.div>
@@ -59,17 +85,7 @@ function App() {
         </div>
 
         {/* Abstract Background Element */}
-        <div style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '600px',
-          height: '600px',
-          background: 'radial-gradient(circle, rgba(100,108,255,0.15) 0%, rgba(0,0,0,0) 70%)',
-          zIndex: -1,
-          pointerEvents: 'none'
-        }}></div>
+        <div className="hero-glow"></div>
       </section>
 
       {/* Stats Section */}
@@ -140,7 +156,7 @@ function App() {
               }
             ].map((feature, i) => (
               <motion.div
-                className="feature-card"
+                className={`feature-card card-${i}`}
                 key={i}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
